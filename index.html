@@ -1,8 +1,14 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Suivi des acquisitions RT</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="icon" type="image/png" href="logo%20HCL.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap">
 <style>
+html, body { margin: 0; } img { max-width: 100%; } [hidden] { display: none !important; }
 /* Layout : bandeau blanc à motif de grille HCL, puis une colonne de contenu ; angles droits partout. */
 :root {
   --hcl-cyan: #00b5ef;
@@ -99,6 +105,8 @@ p { margin: 0; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--btn); background: var(--btn); color: var(--btn-ink); padding: 10px 16px; font-weight: 700; cursor: pointer; text-decoration: none; }
 .btn:hover { filter: brightness(1.1); }
+.btn svg { width: 18px; height: 18px; flex: none; }
+.btn { white-space: nowrap; }
 .btn.ghost { background: transparent; color: var(--title); border-color: var(--line); }
 .btn.ghost:hover { border-color: var(--title); filter: none; }
 .btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
@@ -191,6 +199,13 @@ table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
 th, td { text-align: left; padding: 8px 12px; border-top: 1px solid var(--line); vertical-align: top; }
 th { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-soft); background: var(--bg); border-top: 0; }
 td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.task-row td { background: var(--bg); border-top: 2px solid var(--line); }
+.task-row-inner { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; }
+.task-row-inner strong { color: var(--title); }
+.task-status { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.task-valid { display: inline-flex; gap: 6px; align-items: center; color: var(--ok); font-weight: 700; font-size: 0.85rem; }
+.task-valid svg { width: 16px; height: 16px; }
+.task-label-row { display: flex; gap: 8px 12px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; }
 td.pending { color: var(--ink-soft); font-style: italic; }
 .comment { white-space: pre-wrap; }
 
@@ -206,17 +221,52 @@ td.pending { color: var(--ink-soft); font-style: italic; }
 :root[data-theme="dark"] .toast { background: var(--hcl-cyan); color: #00293b; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .toast { background: var(--hcl-cyan); color: #00293b; } }
 
+#printDoc { display: none; }
+@page { size: A4 portrait; margin: 12mm 12mm 14mm; }
+@media print {
+  body, body.mode-mobile { background: #fff !important; }
+  body::before, .app, #modalRoot, .toast { display: none !important; }
+  #printDoc { display: block; color: #1d2b33; font-family: var(--font); font-size: 9.5pt; line-height: 1.3;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+#printDoc .p-band { display: flex; align-items: center; gap: 4mm; padding: 3mm 0 3mm; border-bottom: 0.6mm solid #00b5ef; position: relative; overflow: hidden; }
+#printDoc .p-band img { width: 15mm; height: 15mm; }
+#printDoc .p-band .t { font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #004562; font-size: 15pt; line-height: 1.05; }
+#printDoc .p-band .st { color: #4a5f69; font-size: 9.5pt; }
+#printDoc .p-motif { position: absolute; right: 0; top: 0; width: 30mm; height: 100%; }
+#printDoc .p-motif i { position: absolute; width: 7mm; height: 7mm; }
+#printDoc .p-ident { display: flex; justify-content: space-between; align-items: flex-end; gap: 6mm; margin: 5mm 0 4mm; }
+#printDoc .p-ident h1 { font-size: 17pt; color: #004562; text-transform: uppercase; margin: 0; }
+#printDoc .p-ident .ty { font-size: 11pt; font-weight: 700; color: #004562; }
+#printDoc .p-ident .meta { text-align: right; color: #4a5f69; font-size: 9pt; }
+#printDoc h2 { font-size: 11pt; color: #004562; text-transform: uppercase; letter-spacing: 0.03em; margin: 5mm 0 2mm; padding-bottom: 1mm; border-bottom: 0.4mm solid #00b5ef; break-after: avoid; }
+#printDoc .p-comp { margin-bottom: 3.5mm; break-inside: avoid; }
+#printDoc .p-comp-head { display: flex; justify-content: space-between; gap: 4mm; background: #eef6fa; padding: 1.4mm 2mm; font-weight: 700; color: #004562; }
+#printDoc .p-comp-head .ok { color: #2f6b22; }
+#printDoc table { width: 100%; border-collapse: collapse; font-size: 8.8pt; table-layout: fixed; }
+#printDoc th:first-child { width: 36%; }
+#printDoc th, #printDoc td { border-bottom: 0.2mm solid #d4e3ea; padding: 1.2mm 2mm; vertical-align: top; text-align: left; }
+#printDoc th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: 0.05em; color: #4a5f69; font-weight: 700; }
+#printDoc td.n, #printDoc th:nth-child(2) { white-space: nowrap; font-variant-numeric: tabular-nums; width: 13mm; }
+#printDoc td.v, #printDoc th:nth-child(4) { white-space: nowrap; width: 22mm; }
+#printDoc td.v.ok { color: #2f6b22; font-weight: 700; }
+#printDoc .dates span { white-space: nowrap; }
+#printDoc .dim { color: #8a979e; }
+#printDoc .p-sign { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; margin-top: 8mm; break-inside: avoid; }
+#printDoc .p-sign div { border-top: 0.2mm solid #4a5f69; padding-top: 1.5mm; color: #4a5f69; height: 20mm; }
+
 @media (prefers-reduced-motion: no-preference) {
   .modal { animation: pop 0.14s ease-out; }
   @keyframes pop { from { transform: translateY(6px); opacity: 0.6; } to { transform: none; opacity: 1; } }
 }
 </style>
-
+</head>
+<body>
 <div class="app">
   <header class="top">
     <div class="top-inner">
       <div class="motif" aria-hidden="true"><i class="y"></i><i class="c"></i><i class="p"></i></div>
-      <img alt="Logo des Hospices Civils de Lyon" src="data:image/png;base64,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">
+      <img alt="Logo des Hospices Civils de Lyon" src="logo%20HCL.png">
       <div class="brand">
         <div class="brand-title">Service de Radiothérapie</div>
         <div class="brand-sub">Suivi des acquisitions du semestre</div>
@@ -227,22 +277,42 @@ td.pending { color: var(--ink-soft); font-style: italic; }
   <main id="view"></main>
 </div>
 <div id="modalRoot"></div>
+<div id="printDoc" aria-hidden="true"></div>
 
-<script>
+<script type="module">
+// SDK Firebase chargé dynamiquement : si le réseau le bloque, la page s'affiche quand même avec un message.
+const SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
+let initializeApp, getFirestore, doc, collection, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, FieldPath, writeBatch,
+  getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, reauthenticateWithCredential, EmailAuthProvider;
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAcTp5WLtuRE8wchlUmxuUUk4dJgjjQ2WA",
+  authDomain: "suivi-internes.firebaseapp.com",
+  projectId: "suivi-internes",
+  storageBucket: "suivi-internes.firebasestorage.app",
+  messagingSenderId: "933102966532",
+  appId: "1:933102966532:web:c9d57e094e4bc410272251"
+};
+
 (function () {
   "use strict";
 
   /* ---------- Référentiel des acquisitions ---------- */
 
-  const ADMIN_PASSWORD = "sfro";
+  // Compte administrateur Firebase (le mot de passe est vérifié par Firebase, pas par la page).
+  const ADMIN_EMAIL = "ariane.lapierre@chu-lyon.fr";
+  // Document de référence affiché en haut de la page de l'interne, selon son profil.
+  const FICHE_INTERNES = { url: "260923%20Fiche%20de%20poste%20internes.pdf", label: "Fiche de poste des internes (PDF)" };
+  const GRILLE_IRM = { url: "IRM-Linac_20230403.pdf", label: "Grille de compétences IRM-Linac (PDF)" };
 
   const PROFILE_TYPES = [
-    { id: "socle", label: "Phase socle", fiche: true },
-    { id: "fst-gastro", label: "FST gastro-entérologie", fiche: true },
-    { id: "fst-pneumo", label: "FST pneumologie", fiche: true },
-    { id: "fst-uro", label: "FST urologie", fiche: true },
-    { id: "dj", label: "Docteur Junior", fiche: false },
-    { id: "cca", label: "Assistant ou CCA", fiche: false }
+    { id: "socle", label: "Phase socle", fiche: FICHE_INTERNES },
+    { id: "fst-gastro", label: "FST gastro-entérologie", fiche: FICHE_INTERNES },
+    { id: "fst-pneumo", label: "FST pneumologie", fiche: FICHE_INTERNES },
+    { id: "fst-uro", label: "FST urologie", fiche: FICHE_INTERNES },
+    { id: "dj", label: "Docteur Junior", fiche: null },
+    { id: "cca", label: "Assistant ou CCA", fiche: null },
+    { id: "irm", label: "Formation IRM", fiche: GRILLE_IRM }
   ];
   const typeById = Object.fromEntries(PROFILE_TYPES.map(t => [t.id, t]));
 
@@ -292,13 +362,13 @@ td.pending { color: var(--ink-soft); font-style: italic; }
   const pathoComps = (map, n) => Object.entries(map).map(([title, tasks]) => ({ title, tasks: tasks.map(l => t(l, n)) }));
 
   function interneCurriculum(medecins, rcp, pathos, curie) {
-    const contourage = [t("Vérifier et valider une fusion", 12)];
+    const contourage = [t("Vérifier et valider une fusion", 2)];
     const comps2 = [
       { title: "Consultation", tasks: medecins.map(m => t("Préparer 3 dossiers avec " + m, 3)) },
       { title: "RCP du CHLS", tasks: rcp.map(r => t("Assister à la RCP " + r, 2)) },
       { title: "Contourage", tasks: contourage }
     ];
-    if (curie) comps2.push({ title: "Curiethérapie", tasks: [t("Assister à la pose d’une curiethérapie utéro-vaginale", 12)] });
+    if (curie) comps2.push({ title: "Curiethérapie", tasks: [t("Assister à la pose d’une curiethérapie utéro-vaginale", 2)] });
     return [
       { title: "Activités du service", comps: [
         { title: "Réunion du matin", tasks: [
@@ -306,8 +376,8 @@ td.pending { color: var(--ink-soft); font-style: italic; }
           t("Validation des visites « réunion du matin »", 5),
           t("Validation des images de la veille avec mise de l’alerte", 5)] },
         { title: "Plateau technique", tasks: [t("Assister à une séance d’IRM Linac", 5)] },
-        { title: "Scanner", tasks: [t("Vérification d’une séquence 4D", 5), t("Vérification d’une préparation rectale", 5)] },
-        { title: "Recherche", tasks: [t("Participer à une inclusion dans un essai (avec ARC)", 5), t("Présentation biblio", 5)] }
+        { title: "Scanner", tasks: [t("Vérification d’une préparation rectale", 4)] },
+        { title: "Recherche", tasks: [t("Participer à une inclusion dans un essai (avec ARC)", 1), t("Présentation biblio", 3)] }
       ] },
       { title: "Consultation, RCP et contourage", comps: comps2 },
       { title: "Pathologies", comps: pathoComps(pathos, 3) }
@@ -332,24 +402,22 @@ td.pending { color: var(--ink-soft); font-style: italic; }
           t("Validation des visites « réunion du matin »", 10),
           t("Validation des images de la veille avec mise de l’alerte", 10)] },
         { title: "Plateau technique", tasks: [
-          t("Validation d’une première séance en RC3D", 10),
-          t("Validation d’une première séance en électrons", 10),
+          t("Validation d’une première séance en RC3D", 3),
           t("Validation d’une première séance VMAT", 10),
           t("Validation d’une stéréotaxie pulmonaire", 10),
           t("Validation d’une stéréotaxie sous-diaphragmatique", 10),
           t("Suivre une séance sur l’IRM Linac", 10)] },
         { title: "Scanner", tasks: [
-          t("Vérification d’une séquence 4D", 10),
-          t("Vérification d’une préparation rectale", 10),
-          t("Simulation d’un champ direct en électrons", 10),
-          t("Programmer une replanification", 10)] },
-        { title: "Recherche", tasks: [t("Participer à une inclusion dans un essai (avec ARC)", 10)] }
+          t("Vérification d’une préparation rectale", 3),
+          t("Simulation d’un champ direct en électrons", 3),
+          t("Programmer une replanification", 3)] },
+        { title: "Recherche", tasks: [t("Participer à une inclusion dans un essai (avec ARC)", 3)] }
       ] },
       { title: "Contourage", comps: [
         { title: "Contourage", tasks: [
-          t("Vérifier et valider une fusion", 10),
-          t("Utilisation de templates de structures", 10),
-          t("Utiliser SmartAdapt", 10)] }
+          t("Vérifier et valider une fusion", 5),
+          t("Utilisation de templates de structures", 5),
+          t("Utiliser SmartAdapt", 5)] }
       ] },
       { title: "Pathologies", comps: pathoComps(PATHO_DJ, 3) }
     ],
@@ -381,6 +449,32 @@ td.pending { color: var(--ink-soft); font-style: italic; }
           t("Gestion d’un nouveau patient IRM (cf. document spécifique)", 3)] }
       ] },
       { title: "Pathologies", comps: pathoComps(PATHO_CCA, 3) }
+    ],
+    // Grille de compétences « Formation des médecins par compagnonnage à l’IRM-Linac » (partie 3).
+    "irm": [
+      { title: "Formation initiale", comps: [
+        { title: "IRM Linac", tasks: [t("Risques de l’IRM", 1), t("Bases de l’IRM", 1)] }
+      ] },
+      { title: "Compagnonnage", comps: [
+        { title: "Mosaiq", tasks: [
+          t("Prendre connaissance du TUTO", 1),
+          t("Accéder à la fiche du patient", 3),
+          t("Prescription", 3),
+          t("Questionnaire IRM", 3),
+          t("Plan of care", 3)] },
+        { title: "Monaco (TPS)", tasks: [
+          t("Fusion d’images", 3),
+          t("Utilisation 4D", 3),
+          t("Outils de contourage, création des marges, du MM", 3),
+          t("Paramétrage des critères dosimétriques", 3),
+          t("Paramétrage du « adapt setup » pour les patients en ATS", 3),
+          t("Validation de la dosimétrie", 3)] },
+        { title: "Monaco (au poste)", tasks: [
+          t("Adapt to position : recalage", 3),
+          t("Adapt to shape : recontours et recalage", 3),
+          t("Différences de recalcul entre ATP et ATS", 3),
+          t("Validation de la dosimétrie adaptée (critères dosimétriques, comparaison de plans)", 3)] }
+      ] }
     ]
   };
 
@@ -394,6 +488,14 @@ td.pending { color: var(--ink-soft); font-style: italic; }
     }
   }
   const iterKey = (task, i) => task.id + "__" + i;
+
+  function taskProgress(tk, profile) {
+    const taches = (profile && profile.taches) || {};
+    let done = 0;
+    for (let i = 1; i <= tk.n; i++) if (taches[iterKey(tk, i)]) done++;
+    return { done, total: tk.n, complete: done === tk.n };
+  }
+  const taskValidation = (tk, p) => (p.tachesValidees || {})[tk.id];
 
   function compProgress(comp, profile) {
     let done = 0, total = 0;
@@ -493,11 +595,25 @@ td.pending { color: var(--ink-soft); font-style: italic; }
 
   /* ---------- Stockage en ligne ---------- */
 
-  let db = null, assets = null, dbReady = false;
+  let db = null, auth = null, dbReady = false, adminUser = null;
   let unsubs = [];
   function clearSubs() { unsubs.forEach(u => { try { u(); } catch (e) {} }); unsubs = []; }
 
-  const profileRef = id => db.doc("profils/" + id);
+  const wrapDoc = s => ({ id: s.id, exists: s.exists(), data: () => s.data() });
+  // Les écritures ciblent un champ précis (FieldPath) pour ne jamais écraser le reste du profil.
+  function profileRef(id) {
+    const ref = doc(db, "profils", id);
+    return {
+      get: async () => wrapDoc(await getDoc(ref)),
+      set: data => setDoc(ref, data),
+      delete: () => deleteDoc(ref),
+      ref,
+      update: data => updateDoc(ref, data),
+      setFields: (...pairs) => updateDoc(ref, ...pairs.flatMap(([path, value]) => [new FieldPath(...path), value])),
+      onSnapshot: (next, err) => onSnapshot(ref, s => next(wrapDoc(s)), err)
+    };
+  }
+  const isAdmin = () => !!adminUser;
 
   /* ---------- Routage ---------- */
 
@@ -517,7 +633,7 @@ td.pending { color: var(--ink-soft); font-style: italic; }
     }
     if (!db) {
       $view.append(h("div", { class: "notice narrow" },
-        "Le stockage en ligne n’est pas disponible dans cette vue. Ouvrez la page depuis son lien claude.ai en étant connecté pour accéder aux profils."));
+        "Impossible de se connecter à la base de données en ligne. Vérifiez votre connexion internet puis rechargez la page."));
     }
     ({ home: viewHome, internLogin: viewInternLogin, adminLogin: viewAdminLogin, admin: viewAdmin, adminProfile: viewAdminProfile, intern: viewIntern }[route.name] || viewHome)();
   }
@@ -535,7 +651,7 @@ td.pending { color: var(--ink-soft); font-style: italic; }
           h("span", { class: "sq" }, svg("user")),
           h("strong", null, "Accès interne / assistant"),
           h("span", { class: "muted" }, "Saisir le nom de votre profil pour ouvrir votre suivi.")),
-        h("button", { class: "choice admin", type: "button", onclick: () => sstore("rt-admin") === "1" ? go("admin") : go("adminLogin") },
+        h("button", { class: "choice admin", type: "button", onclick: () => isAdmin() ? go("admin") : go("adminLogin") },
           h("span", { class: "sq" }, svg("lock")),
           h("strong", null, "Accès administrateur"),
           h("span", { class: "muted" }, "Gérer les profils, consulter les suivis et valider les compétences.")))
@@ -569,40 +685,48 @@ td.pending { color: var(--ink-soft); font-style: italic; }
   function viewAdminLogin() {
     const err = h("div", { class: "error", role: "alert" });
     const input = h("input", { type: "password", id: "adminPwd", autocomplete: "current-password" });
-    $view.append(h("form", { class: "panel narrow", onsubmit: e => {
-      e.preventDefault();
-      if (input.value === ADMIN_PASSWORD) { sstore("rt-admin", "1"); go("admin"); }
-      else { err.textContent = "Mot de passe incorrect."; input.select(); }
+    const btn = h("button", { class: "btn", type: "submit" }, "Se connecter");
+    $view.append(h("form", { class: "panel narrow", onsubmit: async e => {
+      e.preventDefault(); err.textContent = "";
+      if (!auth) { err.textContent = "La connexion en ligne est indisponible."; return; }
+      btn.disabled = true;
+      try {
+        const cred = await signInWithEmailAndPassword(auth, ADMIN_EMAIL, input.value);
+        adminUser = cred.user; go("admin");
+      } catch (x) {
+        btn.disabled = false;
+        err.textContent = x && x.code === "auth/too-many-requests"
+          ? "Trop de tentatives. Patientez quelques minutes avant de réessayer."
+          : x && x.code === "auth/network-request-failed" ? "Connexion internet indisponible." : "Mot de passe incorrect.";
+        input.select();
+      }
     } },
       h("button", { type: "button", class: "link-back", onclick: () => go("home") }, "← Page de garde"),
       h("h2", null, "Accès administrateur"),
       h("label", { class: "field", for: "adminPwd" }, "Mot de passe", input),
       err,
-      h("div", { class: "row" }, h("button", { class: "btn", type: "submit" }, "Se connecter"))));
+      h("div", { class: "row" }, btn)));
   }
 
   /* ---------- Administration ---------- */
 
-  function requireAdmin() { if (sstore("rt-admin") !== "1") { go("adminLogin"); return false; } return true; }
+  function requireAdmin() { if (!isAdmin()) { go("adminLogin"); return false; } return true; }
 
   function viewAdmin() {
     if (!requireAdmin()) return;
     const list = h("div", { class: "profiles" }, h("div", { class: "empty" }, "Chargement des profils…"));
-    const ficheBox = h("div", { class: "panel" });
 
     $view.append(
       h("div", { class: "row spread" },
         h("div", { style: "display:grid;gap:4px" }, h("div", { class: "eyebrow" }, "Administration"), h("h1", null, "Profils")),
         h("div", { class: "row" },
           h("button", { class: "btn", type: "button", onclick: openCreateProfile }, "+ Créer un profil"),
-          h("button", { class: "btn ghost", type: "button", onclick: () => { sstore("rt-admin", null); go("home"); } }, "Se déconnecter"))),
-      list,
-      ficheBox);
+          h("button", { class: "btn ghost", type: "button", onclick: async () => { try { await signOut(auth); } catch (e) {} adminUser = null; go("home"); } }, "Se déconnecter"))),
+      list);
 
-    renderFicheAdmin(ficheBox);
     if (!db) { list.innerHTML = ""; list.append(h("div", { class: "empty" }, "Profils indisponibles hors ligne.")); return; }
 
-    unsubs.push(db.collection("profils").onSnapshot(snap => {
+    unsubs.push(onSnapshot(collection(db, "profils"), snap => {
       list.innerHTML = "";
       const docs = snap.docs.map(d => Object.assign({ id: d.id }, d.data()))
         .sort((a, b) => String(a.nom).localeCompare(String(b.nom), "fr"));
@@ -620,39 +744,10 @@ td.pending { color: var(--ink-soft); font-style: italic; }
           h("div", { class: "bar", title: pct + " %" }, h("i", { style: "width:" + pct + "%" })),
           h("div", { class: "actions" },
             h("button", { class: "btn small", type: "button", onclick: () => go("adminProfile", { id: p.id }) }, "Suivi"),
+            h("button", { class: "btn small ghost", type: "button", onclick: () => openEditProfile(p) }, "Modifier"),
             h("button", { class: "btn small danger", type: "button", onclick: () => confirmDelete(p) }, "Supprimer"))));
       }
     }, () => { list.innerHTML = ""; list.append(h("div", { class: "empty" }, "Impossible de charger les profils. Rechargez la page.")); }));
-  }
-
-  function renderFicheAdmin(box) {
-    box.innerHTML = "";
-    box.append(h("h2", null, "Fiche de poste des internes"),
-      h("p", { class: "muted" }, "Le lien « Fiche de poste » apparaît en haut de la page des profils Phase socle et FST (pas pour Docteur Junior ni Assistant / CCA)."));
-    const status = h("p", null, "Chargement…");
-    box.append(status);
-    if (!db) { status.textContent = "Indisponible hors ligne."; return; }
-    unsubs.push(db.doc("config/fiche").onSnapshot(s => {
-      status.innerHTML = "";
-      const d = s.exists ? s.data() : null;
-      if (d && d.url) status.append("Fichier en ligne : ", h("a", { href: d.url, target: "_blank", rel: "noopener", class: "fiche" }, svg("doc"), d.nom || "Fiche de poste"));
-      else status.append(h("span", { class: "muted" }, "Aucune fiche déposée pour l’instant."));
-    }));
-    if (assets) {
-      const file = h("input", { type: "file", id: "ficheFile", accept: "application/pdf" });
-      const err = h("div", { class: "error", role: "alert" });
-      box.append(h("div", { class: "row" }, file,
-        h("button", { class: "btn small", type: "button", onclick: async () => {
-          err.textContent = "";
-          const f = file.files && file.files[0];
-          if (!f) { err.textContent = "Choisissez d’abord le fichier PDF."; return; }
-          try {
-            const up = await assets.upload(f);
-            await db.doc("config/fiche").set({ url: up.url, id: up.id, nom: f.name, deposeLe: new Date().toISOString() });
-            toast("Fiche de poste déposée");
-          } catch (x) { err.textContent = "Le dépôt a échoué (" + ((x && x.code) || "erreur") + "). Vérifiez que le fichier est un PDF de moins de 20 Mo."; }
-        } }, "Déposer la fiche")), err);
-    }
   }
 
   function openCreateProfile() {
@@ -687,6 +782,50 @@ td.pending { color: var(--ink-soft); font-style: italic; }
     });
   }
 
+  // Modifier le nom ou le type d'un profil. Le nom sert d'identifiant : s'il change,
+  // le profil est recopié sous le nouvel identifiant puis l'ancien est supprimé, en une seule écriture.
+  function openEditProfile(p) {
+    openModal(box => {
+      const err = h("div", { class: "error", role: "alert" });
+      const name = h("input", { type: "text", id: "editName", autocomplete: "off", value: p.nom });
+      const sel = h("select", { id: "editType" }, PROFILE_TYPES.map(tp => h("option", { value: tp.id, selected: tp.id === p.type }, tp.label)));
+      const typeNote = h("p", { class: "locked", hidden: true },
+        "Les tâches communes aux deux profils gardent leurs saisies et validations. Les autres ne s’affichent plus mais ne sont pas effacées : elles réapparaissent si le profil revient à son type actuel.");
+      sel.addEventListener("change", () => { typeNote.hidden = sel.value === p.type; });
+      const submit = h("button", { class: "btn", type: "submit" }, "Enregistrer");
+      box.append(h("form", { style: "display:grid;gap:14px", onsubmit: async e => {
+        e.preventDefault(); err.textContent = "";
+        const nom = name.value.trim().replace(/\s+/g, " ");
+        const id = slug(nom);
+        if (!id) { err.textContent = "Saisissez un nom de compte."; return; }
+        if (nom === p.nom && sel.value === p.type) { closeModal(); return; }
+        submit.disabled = true;
+        try {
+          if (id === p.id) {
+            await profileRef(p.id).update({ nom, type: sel.value });
+          } else {
+            const target = profileRef(id);
+            const ex = await target.get();
+            if (ex.exists) { err.textContent = "Un profil porte déjà ce nom (« " + ex.data().nom + " »). Choisissez un autre nom."; submit.disabled = false; return; }
+            const cur = await profileRef(p.id).get();
+            if (!cur.exists) { err.textContent = "Ce profil n’existe plus."; submit.disabled = false; return; }
+            const batch = writeBatch(db);
+            batch.set(target.ref, Object.assign({}, cur.data(), { nom, type: sel.value, renommeLe: new Date().toISOString() }));
+            batch.delete(profileRef(p.id).ref);
+            await batch.commit();
+          }
+          closeModal(); toast("Profil « " + nom + " » modifié");
+        } catch (x) { err.textContent = "La modification a échoué. Réessayez."; submit.disabled = false; }
+      } },
+        h("h2", null, "Modifier le profil"),
+        h("label", { class: "field", for: "editName" }, "Nom du compte", h("span", { class: "hint" }, "Si le nom change, l’interne devra saisir le nouveau nom pour accéder à son suivi."), name),
+        h("label", { class: "field", for: "editType" }, "Profil", sel),
+        typeNote,
+        err,
+        h("div", { class: "actions" }, h("button", { class: "btn ghost", type: "button", onclick: closeModal }, "Annuler"), submit)));
+    });
+  }
+
   function confirmDelete(p) {
     openModal(box => {
       const btn = h("button", { class: "btn danger", type: "button", onclick: async () => {
@@ -713,9 +852,11 @@ td.pending { color: var(--ink-soft); font-style: italic; }
       const p = Object.assign({ id: snap.id }, snap.data());
       const pr = profileProgress(p);
       wrap.append(
-        h("div", { style: "display:grid;gap:6px" },
-          h("div", { class: "eyebrow" }, "Suivi des acquisitions · " + ((typeById[p.type] || {}).label || p.type)),
-          h("h1", null, p.nom)),
+        h("div", { class: "row spread", style: "align-items:flex-end" },
+          h("div", { style: "display:grid;gap:6px;min-width:0" },
+            h("div", { class: "eyebrow" }, "Suivi des acquisitions · " + ((typeById[p.type] || {}).label || p.type)),
+            h("h1", null, p.nom)),
+          h("button", { class: "btn", type: "button", onclick: () => printProfile(p) }, svg("doc"), "Imprimer / PDF (A4)")),
         statsRow(pr));
       for (const s of CURRICULA[p.type] || []) {
         wrap.append(h("div", { class: "section-head" }, h("h2", null, s.title)));
@@ -724,6 +865,63 @@ td.pending { color: var(--ink-soft); font-style: italic; }
         wrap.append(recap);
       }
     }));
+  }
+
+  // Document A4 du suivi : bandeau du site, identité de l'interne, puis dates des tâches et des validations.
+  function printProfile(p) {
+    const $doc = document.getElementById("printDoc");
+    const tp = typeById[p.type] || { label: p.type };
+    const pr = profileProgress(p);
+    const taches = p.taches || {};
+    const logo = document.querySelector(".top img").getAttribute("src");
+    const motif = [["#fdd575", "14mm", "0"], ["repeating-linear-gradient(45deg,#86d7f4 0 0.5mm,transparent 0.5mm 1.5mm)", "7mm", "0"], ["#f7bfd8", "0", "7mm"]];
+    $doc.innerHTML = "";
+    $doc.append(
+      h("div", { class: "p-band" },
+        h("div", { class: "p-motif" }, motif.map(([bg, right, top]) => h("i", { style: "background:" + bg + ";right:" + right + ";top:" + top }))),
+        h("img", { src: logo, alt: "" }),
+        h("div", null, h("div", { class: "t" }, "Service de Radiothérapie"), h("div", { class: "st" }, "Suivi des acquisitions du semestre"))),
+      h("div", { class: "p-ident" },
+        h("div", null, h("h1", null, p.nom), h("div", { class: "ty" }, tp.label)),
+        h("div", { class: "meta" },
+          "Édité le " + frDate(todayISO()), h("br"),
+          pr.done + " / " + pr.total + " itérations réalisées", h("br"),
+          pr.valid + " / " + pr.comps + " compétences validées")));
+    for (const s of CURRICULA[p.type] || []) {
+      $doc.append(h("h2", null, s.title));
+      for (const c of s.comps) {
+        const cv = (p.competences || {})[c.id];
+        const prog = compProgress(c, p);
+        $doc.append(h("div", { class: "p-comp" },
+          h("div", { class: "p-comp-head" }, h("span", null, c.title),
+            cv ? h("span", { class: "ok" }, "Compétence validée le " + frDate(cv.valideLe))
+               : h("span", { class: "dim" }, "Non validée · " + prog.done + " / " + prog.total)),
+          h("table", null,
+            h("thead", null, h("tr", null, h("th", null, "Tâche"), h("th", null, "Fait"), h("th", null, "Dates de réalisation (sénior)"), h("th", null, "Validation"))),
+            h("tbody", null, c.tasks.map(tk => {
+              const tpg = taskProgress(tk, p), tv = taskValidation(tk, p);
+              const dates = [];
+              for (let i = 1; i <= tk.n; i++) {
+                const e = taches[iterKey(tk, i)];
+                if (e) dates.push(h("span", null, frDate(e.date) + (e.senior ? " (" + e.senior + ")" : "")));
+              }
+              return h("tr", null,
+                h("td", null, tk.label),
+                h("td", { class: "n" }, tpg.done + " / " + tpg.total),
+                h("td", { class: "dates" }, dates.length ? dates.flatMap((d, k) => k ? [" · ", d] : [d]) : h("span", { class: "dim" }, "—")),
+                h("td", { class: "v" + (tv ? " ok" : "") }, tv ? frDate(tv.valideLe) : h("span", { class: "dim" }, "—")));
+            })))));
+      }
+    }
+    $doc.append(h("div", { class: "p-sign" }, h("div", null, "Signature de l’interne"), h("div", null, "Signature du responsable de formation")));
+    // Le titre de la page sert de nom de fichier proposé lors de l'enregistrement en PDF.
+    const title = document.title;
+    document.title = "Suivi des acquisitions - " + p.nom;
+    const restore = () => { document.title = title; window.removeEventListener("afterprint", restore); };
+    window.addEventListener("afterprint", restore);
+    const img = $doc.querySelector("img");
+    const go = () => window.print();
+    if (img.complete) go(); else { img.onload = go; img.onerror = go; }
   }
 
   function statsRow(pr) {
@@ -740,43 +938,53 @@ td.pending { color: var(--ink-soft); font-style: italic; }
           : h("span", { class: "chip" + (prog.complete ? " ready" : "") }, prog.done + " / " + prog.total));
     const rows = [];
     const taches = p.taches || {};
-    for (const tk of c.tasks) for (let i = 1; i <= tk.n; i++) {
-      const e = taches[iterKey(tk, i)];
-      if (!e) continue;
-      rows.push(h("tr", null,
-        h("td", null, tk.label), h("td", { class: "num" }, i + " / " + tk.n),
-        h("td", { class: "num" }, frDate(e.date)), h("td", null, e.senior || ""),
-        h("td", { class: "comment" }, e.commentaire || "")));
+    for (const tk of c.tasks) {
+      const tp = taskProgress(tk, p), tv = taskValidation(tk, p);
+      rows.push(h("tr", { class: "task-row" }, h("td", { colspan: "4" }, h("div", { class: "task-row-inner" },
+        h("strong", null, tk.label),
+        h("span", { class: "task-status" },
+          tv ? h("span", { class: "task-valid" }, svg("check"), "Tâche validée le " + frDate(tv.valideLe))
+             : h("span", { class: "chip" + (tp.complete ? " ready" : "") }, tp.done + " / " + tp.total),
+          !tv && tp.complete ? h("button", { class: "btn small", type: "button", onclick: () => openValidate(p, { kind: "tache", id: tk.id, title: tk.label }) }, "Valider la tâche") : null)))));
+      for (let i = 1; i <= tk.n; i++) {
+        const e = taches[iterKey(tk, i)];
+        if (!e) continue;
+        rows.push(h("tr", null,
+          h("td", { class: "num" }, i + " / " + tk.n),
+          h("td", { class: "num" }, frDate(e.date)), h("td", null, e.senior || ""),
+          h("td", { class: "comment" }, e.commentaire || "")));
+      }
     }
-    const table = rows.length
-      ? h("div", { class: "table-wrap" }, h("table", null,
-          h("thead", null, h("tr", null, h("th", null, "Tâche"), h("th", null, "Itération"), h("th", null, "Date"), h("th", null, "Sénior"), h("th", null, "Commentaire"))),
-          h("tbody", null, rows)))
-      : h("p", { class: "muted", style: "padding:12px 14px" }, "Aucune tâche renseignée pour l’instant.");
+    const table = h("div", { class: "table-wrap" }, h("table", null,
+      h("thead", null, h("tr", null, h("th", null, "Itération"), h("th", null, "Date"), h("th", null, "Sénior"), h("th", null, "Commentaire"))),
+      h("tbody", null, rows)));
     let foot;
     if (val) foot = h("div", { class: "validated-band" }, svg("check"), "Compétence validée le " + frDate(val.valideLe));
-    else if (prog.complete) foot = h("div", { class: "comp-foot" }, h("span", null, "Toutes les itérations sont renseignées."),
-      h("button", { class: "btn small", type: "button", onclick: () => openValidate(c, p) }, "Valider la compétence"));
-    else foot = h("div", { class: "comp-foot" }, h("span", { class: "muted" }, "Validation possible lorsque les " + prog.total + " itérations seront renseignées (" + (prog.total - prog.done) + " restantes)."));
+    else if (prog.complete) foot = h("div", { class: "comp-foot" }, h("span", null, "Toutes les tâches sont terminées."),
+      h("button", { class: "btn small", type: "button", onclick: () => openValidate(p, { kind: "competence", id: c.id, title: c.title }) }, "Valider la compétence"));
+    else foot = h("div", { class: "comp-foot" }, h("span", { class: "muted" }, "Validation de la compétence possible lorsque toutes les tâches seront terminées (" + (prog.total - prog.done) + " itération" + (prog.total - prog.done > 1 ? "s" : "") + " restante" + (prog.total - prog.done > 1 ? "s" : "") + ")."));
     return h("div", { class: "recap-comp" }, head, table, foot);
   }
 
-  function openValidate(c, p) {
+  function openValidate(p, target) {
+    const isComp = target.kind === "competence";
     openModal(box => {
       const err = h("div", { class: "error", role: "alert" });
       const pwd = h("input", { type: "password", id: "validatePwd", autocomplete: "current-password" });
       const btn = h("button", { class: "btn", type: "submit" }, "Valider");
       box.append(h("form", { style: "display:grid;gap:14px", onsubmit: async e => {
         e.preventDefault(); err.textContent = "";
-        if (pwd.value !== ADMIN_PASSWORD) { err.textContent = "Mot de passe incorrect."; pwd.select(); return; }
         btn.disabled = true;
         try {
-          await profileRef(p.id).update({ competences: { [c.id]: { valideLe: todayISO(), valideA: new Date().toISOString() } } });
-          closeModal(); toast("Compétence « " + c.title + " » validée");
+          await reauthenticateWithCredential(auth.currentUser, EmailAuthProvider.credential(ADMIN_EMAIL, pwd.value));
+        } catch (x) { btn.disabled = false; err.textContent = "Mot de passe incorrect."; pwd.select(); return; }
+        try {
+          await profileRef(p.id).setFields([[isComp ? "competences" : "tachesValidees", target.id], { valideLe: todayISO(), valideA: new Date().toISOString() }]);
+          closeModal(); toast((isComp ? "Compétence" : "Tâche") + " « " + target.title + " » validée");
         } catch (x) { btn.disabled = false; err.textContent = "La validation a échoué. Réessayez."; }
       } },
-        h("h2", null, "Valider la compétence"),
-        h("p", { class: "ctx" }, p.nom + " · " + c.title),
+        h("h2", null, isComp ? "Valider la compétence" : "Valider la tâche"),
+        h("p", { class: "ctx" }, p.nom + " · " + target.title),
         h("label", { class: "field", for: "validatePwd" }, "Mot de passe administrateur", pwd),
         err,
         h("div", { class: "actions" }, h("button", { class: "btn ghost", type: "button", onclick: closeModal }, "Annuler"), btn)));
@@ -789,7 +997,7 @@ td.pending { color: var(--ink-soft); font-style: italic; }
     const wrap = h("div", { style: "display:grid;gap:20px" }, h("p", { class: "muted" }, "Chargement de votre suivi…"));
     $view.append(h("button", { type: "button", class: "link-back", onclick: () => { sstore("rt-intern", null); go("home"); } }, "← Quitter mon suivi"), wrap);
     if (!db) return;
-    let fiche = null, profile = null;
+    let profile = null;
     const draw = () => {
       wrap.innerHTML = "";
       if (!profile) { wrap.append(h("div", { class: "panel" }, "Ce profil n’existe plus. Contactez l’administrateur.")); return; }
@@ -799,9 +1007,7 @@ td.pending { color: var(--ink-soft); font-style: italic; }
         h("div", { style: "display:grid;gap:6px;min-width:0" },
           h("div", { class: "eyebrow" }, tp.label),
           h("h1", null, profile.nom),
-          tp.fiche ? (fiche && fiche.url
-            ? h("a", { class: "fiche", href: fiche.url, target: "_blank", rel: "noopener" }, svg("doc"), "Fiche de poste des internes (PDF)")
-            : h("span", { class: "fiche muted" }, svg("doc"), "Fiche de poste : pas encore déposée par l’administrateur")) : null),
+          tp.fiche ? h("a", { class: "fiche", href: tp.fiche.url, target: "_blank", rel: "noopener" }, svg("doc"), tp.fiche.label) : null),
         statsRow(pr));
       wrap.append(head,
         h("div", { class: "legend" },
@@ -818,7 +1024,6 @@ td.pending { color: var(--ink-soft); font-style: italic; }
       draw();
       if (profile) refreshOpenTaskModal(profile);
     }));
-    unsubs.push(db.doc("config/fiche").onSnapshot(s => { fiche = s.exists ? s.data() : null; if (profile) draw(); }));
   }
 
   function internComp(c, p) {
@@ -831,7 +1036,8 @@ td.pending { color: var(--ink-soft); font-style: italic; }
             : h("span", { class: "chip" + (prog.complete ? " ready" : "") }, prog.done + " / " + prog.total)),
       val ? h("div", { class: "validated-band" }, svg("check"), "Compétence validée par l’administrateur le " + frDate(val.valideLe)) : null,
       h("div", { class: "tasks" }, c.tasks.map(tk => h("div", { class: "task" },
-        h("div", { class: "task-label" }, tk.label),
+        h("div", { class: "task-label-row" }, h("span", { class: "task-label" }, tk.label),
+          taskValidation(tk, p) ? h("span", { class: "task-valid" }, svg("check"), "Validée le " + frDate(taskValidation(tk, p).valideLe)) : null),
         h("div", { class: "cells" }, Array.from({ length: tk.n }, (_, k) => {
           const i = k + 1, e = taches[iterKey(tk, i)];
           return h("button", {
@@ -841,7 +1047,7 @@ td.pending { color: var(--ink-soft); font-style: italic; }
             onclick: () => openTask(p, c, tk, i)
           }, e ? shortDate(e.date) : h("span", { class: "n" }, i));
         }))))),
-      !val && prog.complete ? h("div", { class: "comp-foot" }, h("span", { class: "muted" }, "Toutes les itérations sont renseignées : en attente de validation par l’administrateur.")) : null);
+      !val && prog.complete ? h("div", { class: "comp-foot" }, h("span", { class: "muted" }, "Toutes les tâches sont terminées : en attente de validation de la compétence par l’administrateur.")) : null);
   }
 
   let openTaskCtx = null;
@@ -869,12 +1075,12 @@ td.pending { color: var(--ink-soft); font-style: italic; }
         btn.disabled = true;
         try {
           if (entry) {
-            await profileRef(p.id).update({ taches: { [key]: { commentaire: comment.value.trim(), modifieLe: new Date().toISOString() } } });
+            await profileRef(p.id).setFields([["taches", key, "commentaire"], comment.value.trim()], [["taches", key, "modifieLe"], new Date().toISOString()]);
             closeModal(); toast("Commentaire enregistré");
           } else {
             if (!date.value) { err.textContent = "Indiquez la date de réalisation."; btn.disabled = false; return; }
             if (!senior.value.trim()) { err.textContent = "Indiquez le nom du sénior."; btn.disabled = false; return; }
-            await profileRef(p.id).update({ taches: { [key]: { date: date.value, senior: senior.value.trim(), commentaire: comment.value.trim(), saisiLe: new Date().toISOString() } } });
+            await profileRef(p.id).setFields([["taches", key], { date: date.value, senior: senior.value.trim(), commentaire: comment.value.trim(), saisiLe: new Date().toISOString() }]);
             closeModal(); toast("Tâche validée");
           }
         } catch (x) { btn.disabled = false; err.textContent = "L’enregistrement a échoué. Réessayez."; }
@@ -895,17 +1101,34 @@ td.pending { color: var(--ink-soft); font-style: italic; }
 
   render();
   (async () => {
-    try {
-      for (let k = 0; k < 30 && !(window.claude && window.claude.use); k++) await new Promise(r => setTimeout(r, 100));
-      if (window.claude && window.claude.use) {
-        const [d, a] = await Promise.all([window.claude.use("db"), window.claude.use("assets").catch(() => null)]);
-        db = d; assets = a;
-      }
-    } catch (e) { db = null; }
-    dbReady = true;
+  try {
+    const [fa, ff, fu] = await Promise.all([
+      import(SDK + "firebase-app.js"), import(SDK + "firebase-firestore.js"), import(SDK + "firebase-auth.js")]);
+    ({ initializeApp } = fa);
+    ({ getFirestore, doc, collection, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, FieldPath, writeBatch } = ff);
+    ({ getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, reauthenticateWithCredential, EmailAuthProvider } = fu);
+    const app = initializeApp(firebaseConfig);
+    db = getFirestore(app);
+    auth = getAuth(app);
+  } catch (e) { db = null; auth = null; }
+  let started = false;
+  const start = () => {
+    if (started) return;
+    started = true; dbReady = true;
     const internId = sstore("rt-intern");
     if (db && internId) go("intern", { id: internId });
     else render();
+  };
+  if (auth) {
+    // La session administrateur est conservée par Firebase d'une visite à l'autre.
+    onAuthStateChanged(auth, u => {
+      adminUser = u && u.email === ADMIN_EMAIL ? u : null;
+      if (!started) start();
+      else if (!adminUser && (route.name === "admin" || route.name === "adminProfile")) go("adminLogin");
+    });
+  } else start();
   })();
 })();
 </script>
+</body>
+</html>
