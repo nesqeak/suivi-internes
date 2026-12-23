@@ -282,7 +282,7 @@ td.pending { color: var(--ink-soft); font-style: italic; }
 <script type="module">
 // SDK Firebase chargé dynamiquement : si le réseau le bloque, la page s'affiche quand même avec un message.
 const SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
-let initializeApp, getFirestore, doc, collection, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, FieldPath,
+let initializeApp, getFirestore, doc, collection, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, FieldPath, writeBatch,
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, reauthenticateWithCredential, EmailAuthProvider;
 
 const firebaseConfig = {
@@ -607,6 +607,8 @@ const firebaseConfig = {
       get: async () => wrapDoc(await getDoc(ref)),
       set: data => setDoc(ref, data),
       delete: () => deleteDoc(ref),
+      ref,
+      update: data => updateDoc(ref, data),
       setFields: (...pairs) => updateDoc(ref, ...pairs.flatMap(([path, value]) => [new FieldPath(...path), value])),
       onSnapshot: (next, err) => onSnapshot(ref, s => next(wrapDoc(s)), err)
     };
@@ -742,6 +744,7 @@ const firebaseConfig = {
           h("div", { class: "bar", title: pct + " %" }, h("i", { style: "width:" + pct + "%" })),
           h("div", { class: "actions" },
             h("button", { class: "btn small", type: "button", onclick: () => go("adminProfile", { id: p.id }) }, "Suivi"),
+            h("button", { class: "btn small ghost", type: "button", onclick: () => openEditProfile(p) }, "Modifier"),
             h("button", { class: "btn small danger", type: "button", onclick: () => confirmDelete(p) }, "Supprimer"))));
       }
     }, () => { list.innerHTML = ""; list.append(h("div", { class: "empty" }, "Impossible de charger les profils. Rechargez la page.")); }));
@@ -774,6 +777,50 @@ const firebaseConfig = {
         h("h2", null, "Créer un profil"),
         h("label", { class: "field", for: "newName" }, "Nom du compte", h("span", { class: "hint" }, "C’est ce nom que l’interne saisira pour accéder à son suivi."), name),
         h("label", { class: "field", for: "newType" }, "Profil", sel),
+        err,
+        h("div", { class: "actions" }, h("button", { class: "btn ghost", type: "button", onclick: closeModal }, "Annuler"), submit)));
+    });
+  }
+
+  // Modifier le nom ou le type d'un profil. Le nom sert d'identifiant : s'il change,
+  // le profil est recopié sous le nouvel identifiant puis l'ancien est supprimé, en une seule écriture.
+  function openEditProfile(p) {
+    openModal(box => {
+      const err = h("div", { class: "error", role: "alert" });
+      const name = h("input", { type: "text", id: "editName", autocomplete: "off", value: p.nom });
+      const sel = h("select", { id: "editType" }, PROFILE_TYPES.map(tp => h("option", { value: tp.id, selected: tp.id === p.type }, tp.label)));
+      const typeNote = h("p", { class: "locked", hidden: true },
+        "Les tâches communes aux deux profils gardent leurs saisies et validations. Les autres ne s’affichent plus mais ne sont pas effacées : elles réapparaissent si le profil revient à son type actuel.");
+      sel.addEventListener("change", () => { typeNote.hidden = sel.value === p.type; });
+      const submit = h("button", { class: "btn", type: "submit" }, "Enregistrer");
+      box.append(h("form", { style: "display:grid;gap:14px", onsubmit: async e => {
+        e.preventDefault(); err.textContent = "";
+        const nom = name.value.trim().replace(/\s+/g, " ");
+        const id = slug(nom);
+        if (!id) { err.textContent = "Saisissez un nom de compte."; return; }
+        if (nom === p.nom && sel.value === p.type) { closeModal(); return; }
+        submit.disabled = true;
+        try {
+          if (id === p.id) {
+            await profileRef(p.id).update({ nom, type: sel.value });
+          } else {
+            const target = profileRef(id);
+            const ex = await target.get();
+            if (ex.exists) { err.textContent = "Un profil porte déjà ce nom (« " + ex.data().nom + " »). Choisissez un autre nom."; submit.disabled = false; return; }
+            const cur = await profileRef(p.id).get();
+            if (!cur.exists) { err.textContent = "Ce profil n’existe plus."; submit.disabled = false; return; }
+            const batch = writeBatch(db);
+            batch.set(target.ref, Object.assign({}, cur.data(), { nom, type: sel.value, renommeLe: new Date().toISOString() }));
+            batch.delete(profileRef(p.id).ref);
+            await batch.commit();
+          }
+          closeModal(); toast("Profil « " + nom + " » modifié");
+        } catch (x) { err.textContent = "La modification a échoué. Réessayez."; submit.disabled = false; }
+      } },
+        h("h2", null, "Modifier le profil"),
+        h("label", { class: "field", for: "editName" }, "Nom du compte", h("span", { class: "hint" }, "Si le nom change, l’interne devra saisir le nouveau nom pour accéder à son suivi."), name),
+        h("label", { class: "field", for: "editType" }, "Profil", sel),
+        typeNote,
         err,
         h("div", { class: "actions" }, h("button", { class: "btn ghost", type: "button", onclick: closeModal }, "Annuler"), submit)));
     });
@@ -1058,7 +1105,7 @@ const firebaseConfig = {
     const [fa, ff, fu] = await Promise.all([
       import(SDK + "firebase-app.js"), import(SDK + "firebase-firestore.js"), import(SDK + "firebase-auth.js")]);
     ({ initializeApp } = fa);
-    ({ getFirestore, doc, collection, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, FieldPath } = ff);
+    ({ getFirestore, doc, collection, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, FieldPath, writeBatch } = ff);
     ({ getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, reauthenticateWithCredential, EmailAuthProvider } = fu);
     const app = initializeApp(firebaseConfig);
     db = getFirestore(app);
